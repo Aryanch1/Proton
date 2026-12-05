@@ -60,7 +60,7 @@ class ForpassState extends State<Forpass>{
     return Scaffold(body: Stack(children: [
       // Full bleed vibrant background on every screen size.
       const Positioned.fill(
-        child: Image(image: AssetImage('Assets/Images/proton-bg.jpg'), fit: BoxFit.cover),
+        child: Image(image: AssetImage('Assets/Images/b2.jpg'), fit: BoxFit.cover),
       ),
       SafeArea(
         // One single scroll view for the whole screen: the content is

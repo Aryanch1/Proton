@@ -88,7 +88,7 @@ class LoginpageState extends State<Loginpage> {
         child: Scaffold(body: Stack(children: [
           // Full bleed vibrant background on every screen size.
           const Positioned.fill(
-            child: Image(image: AssetImage('Assets/Images/proton-bg.jpg'), fit: BoxFit.cover),
+            child: Image(image: AssetImage('Assets/Images/b2.jpg'), fit: BoxFit.cover),
           ),
           SafeArea(
             // One single scroll view for the whole screen: the content is
@@ -109,10 +109,6 @@ class LoginpageState extends State<Loginpage> {
                             Container(decoration: BoxDecoration(color: Colors.white38, borderRadius: BorderRadius.circular(20.r)),
                               child: Padding(padding: EdgeInsets.all(20.w),
                                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  ClipRRect(borderRadius: BorderRadius.circular(14.r),
-                                    child: Image.asset('Assets/Images/proton-hero.jpg', height: 150, width: double.infinity, fit: BoxFit.cover),
-                                  ),
-                                  SizedBox(height: 16.h),
                                   Text('Login', style: TextStyle(fontFamily: 'SF compact', fontSize: 35.sp, fontWeight: FontWeight.bold, color: Colors.black, letterSpacing: 1)),
                                   SizedBox(height: 12.h),
                                   Form( key: _formKey,

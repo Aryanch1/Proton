@@ -85,36 +85,53 @@ class LoginpageState extends State<Loginpage> {
         GestureType.onVerticalDragDown,
         GestureType.onTap,
       ],
-        child: Scaffold(body: Stack(children: [
+        child: Scaffold(resizeToAvoidBottomInset: true, body: Stack(children: [
           // Full bleed vibrant background on every screen size.
           const Positioned.fill(
             child: Image(image: AssetImage('Assets/Images/b2.jpg'), fit: BoxFit.cover),
           ),
           SafeArea(
-            // One single scroll view for the whole screen: the content is
-            // centered when there is room and scrolls only when the
-            // keyboard or a short landscape screen makes it necessary.
+            // The whole screen always fits with no scrolling: the layout
+            // below is driven by the available height.
             child: LayoutBuilder(
               builder: (context, constraints) {
-                return SingleChildScrollView(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                    child: Center(
-                      // Cap the form width on tablets and wide screens.
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 460),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-                          child: Column(mainAxisSize: MainAxisSize.min, children: [
-                            Container(decoration: BoxDecoration(color: Colors.white38, borderRadius: BorderRadius.circular(20.r)),
-                              child: Padding(padding: EdgeInsets.all(20.w),
+                // Height driven layout, no scrolling anywhere: on short
+                // screens (landscape, split screen, keyboard open) every
+                // size shrinks, and in landscape the card and the round
+                // action button sit side by side, so the whole screen
+                // always fits with nothing cut off.
+                final double availH = constraints.maxHeight;
+                final double availW = constraints.maxWidth;
+                final bool sideBySide = availW > availH;
+                final bool compact = availH < 560;
+                final double fieldH = availH < 420 ? 46 : (compact ? 54 : 72);
+                final double cardPad = availH < 420 ? 10 : (compact ? 14 : 20);
+                final double titleSize = availH < 420 ? 22 : (compact ? 25 : 35);
+                final double gapAction = availH < 420 ? 10 : (compact ? 14 : 30);
+                final double circleD = availH < 420 ? 50 : (compact ? 60 : 90);
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    child: Flex(
+                      direction: sideBySide ? Axis.horizontal : Axis.vertical,
+                      mainAxisSize: sideBySide ? MainAxisSize.max : MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Flexible(
+                          fit: FlexFit.loose,
+                          // Cap the form width on tablets and wide screens.
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 460),
+                            child: Container(decoration: BoxDecoration(color: Colors.white38, borderRadius: BorderRadius.circular(20.r)),
+                              child: Padding(padding: EdgeInsets.all(cardPad),
                                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Text('Login', style: TextStyle(fontFamily: 'SF compact', fontSize: 35.sp, fontWeight: FontWeight.bold, color: Colors.black, letterSpacing: 1)),
-                                  SizedBox(height: 12.h),
+                                  Text('Login', style: TextStyle(fontFamily: 'SF compact', fontSize: titleSize, fontWeight: FontWeight.bold, color: Colors.black, letterSpacing: 1)),
+                                  SizedBox(height: compact ? 8 : 12),
                                   Form( key: _formKey,
                                     child: Column(children: <Widget>[
-                                      SizedBox(height: 72,
-                                        child: TextFormField(cursorColor: Colors.blue, cursorHeight: 17.w, cursorWidth: 10.w, decoration: ShapeOfBox().textInputDecoration('Email' ,'Enter your Email',), controller: _emailController, autofillHints: const [AutofillHints.email],
+                                      SizedBox(height: fieldH,
+                                        child: TextFormField(cursorColor: Colors.blue, cursorHeight: 17, cursorWidth: 10, decoration: ShapeOfBox().textInputDecoration('Email' ,'Enter your Email',), controller: _emailController, autofillHints: const [AutofillHints.email],
                                           validator: (value) {
                                             if (value == null || value.isEmpty) {
                                               return "Please Enter your Email Address";
@@ -129,8 +146,8 @@ class LoginpageState extends State<Loginpage> {
                                         ),
                                       ),
                                       const SizedBox(height: 6),
-                                      SizedBox(height: 72,
-                                        child: TextFormField( obscureText: true, cursorColor: Colors.blue, cursorHeight: 17.w, cursorWidth: 10.w, decoration: ShapeOfBox().textInputDecoration('Password', 'Enter Password',), controller: _passwordController,
+                                      SizedBox(height: fieldH,
+                                        child: TextFormField( obscureText: true, cursorColor: Colors.blue, cursorHeight: 17, cursorWidth: 10, decoration: ShapeOfBox().textInputDecoration('Password', 'Enter Password',), controller: _passwordController,
                                           validator: (value){
                                             if(value!.isEmpty){
                                               return "Please Enter your Password";
@@ -148,33 +165,33 @@ class LoginpageState extends State<Loginpage> {
                                         ),
                                       ),
                                       Padding(
-                                        padding: EdgeInsets.only(top: 2.h),
+                                        padding: const EdgeInsets.only(top: 2),
                                         child: Center(
                                           child: Text(errorMessage, style: const TextStyle(color: Colors.red),),
                                         ),
                                       ),
                                     ],),
                                   ),
-                                  SizedBox(height: 4.h),
+                                  SizedBox(height: compact ? 2 : 4),
                                   Align(alignment: Alignment.centerRight,
                                     child: ElevatedButton(onPressed: () { Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const Forpass()));},
                                       style: ButtonStyle(shape: WidgetStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r))), backgroundColor: WidgetStateProperty.all<Color>(Colors.blue,),),
-                                      child: FittedBox(child: AutoSizeText('Fp', style: TextStyle(color: Colors.white, fontFamily: 'SF compact', fontSize: 14.sp, fontWeight: FontWeight.bold),)),),
+                                      child: FittedBox(child: AutoSizeText('Fp', style: TextStyle(color: Colors.white, fontFamily: 'SF compact', fontSize: 14, fontWeight: FontWeight.bold),)),),
                                   ),
-                                  SizedBox(height: 16.h),
-                                  SizedBox( height: 48, width: double.infinity,
+                                  SizedBox(height: compact ? 10 : 16),
+                                  SizedBox( height: compact ? 42 : 48, width: double.infinity,
                                     child: ElevatedButton(onPressed: ()
                                     {
                                       Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const Signup()));},
                                       style: ButtonStyle(shape: WidgetStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(borderRadius: BorderRadius.circular(17.r))), backgroundColor: WidgetStateProperty.all<Color>(
                                         Colors.blue, // Change this color to the desired color
                                       ),),
-                                      child: Text('Create an account', style: TextStyle(color: Colors.white, fontFamily: 'SF compact', fontSize: 20.sp),),)),
+                                      child: Text('Create an account', style: TextStyle(color: Colors.white, fontFamily: 'SF compact', fontSize: compact ? 17 : 20),),)),
                                 ],
                                 ),
-                              ),),
-                            SizedBox(height: 30.h),
-                            SizedBox(height: 90.w, width: 90.w,
+                              ),))),
+                            SizedBox(height: gapAction, width: gapAction),
+                            SizedBox(height: circleD, width: circleD,
                               child: ElevatedButton(onPressed: () async {
                                 if (_formKey.currentState!.validate()) {
                                   try {
@@ -224,7 +241,7 @@ class LoginpageState extends State<Loginpage> {
 
                               },
 
-                                style: ButtonStyle(shape: WidgetStateProperty.all<
+                                style: ButtonStyle(padding: WidgetStateProperty.all(EdgeInsets.zero), shape: WidgetStateProperty.all<
                                     RoundedRectangleBorder>(RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(200.r))),backgroundColor: WidgetStateProperty.all<Color>(Colors.blue,),),
 
@@ -233,7 +250,7 @@ class LoginpageState extends State<Loginpage> {
                                       child: Center(
                                         child: FittedBox(
                                           child: Text('Li', style: TextStyle(fontFamily: 'SF compact',
-                                            fontSize: 50.sp,
+                                            fontSize: compact ? 30 : 50,
                                             fontWeight: FontWeight.bold,
                                             color: Colors.white70,
                                             ),),
@@ -247,13 +264,10 @@ class LoginpageState extends State<Loginpage> {
 
                               ),
                             ),
-                          ],),
-                        ),
-                      ),
+                      ],),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
             ),
           ),
 
@@ -305,9 +319,9 @@ Future<bool> _onBackButtonPressed(BuildContext context) async {
 
 
 class ShapeOfBox {
-  get labelStyle => TextStyle(fontSize: 15.sp,fontFamily: 'SF compact',);
+  get labelStyle => TextStyle(fontSize: 15,fontFamily: 'SF compact',);
 
-  get hintStyle => TextStyle(fontSize: 15.sp,fontFamily: 'SF compact',);
+  get hintStyle => TextStyle(fontSize: 15,fontFamily: 'SF compact',);
 
 
 
@@ -321,16 +335,16 @@ class ShapeOfBox {
       hintStyle: hintStyle,
       labelStyle: labelStyle,
       labelText: lableText,
-      errorStyle: TextStyle(fontSize: 12.sp,color: Colors.red,fontFamily: 'SF compact',),
+      errorStyle: TextStyle(fontSize: 12,color: Colors.red,fontFamily: 'SF compact',),
 
       hintText: hintText,
       fillColor: Colors.transparent,
       filled: true,
-      contentPadding: EdgeInsets.fromLTRB(20.w, 10.w, 20.w, 5.w),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(100.r), borderSide: BorderSide(color: Colors.grey,width: 2.w,),),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(100.r), borderSide: BorderSide(color: Colors.grey.shade200,width: 2.w)),
-      errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(100.r),borderSide:  BorderSide(color: Colors.red,width: 2.w),),
-      focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(100.r),borderSide:  BorderSide(color: Colors.red, width: 2.w),),
+      contentPadding: const EdgeInsets.fromLTRB(20, 10, 20, 5),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(100.r), borderSide: BorderSide(color: Colors.grey,width: 2,),),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(100.r), borderSide: BorderSide(color: Colors.grey.shade200,width: 2)),
+      errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(100.r),borderSide:  BorderSide(color: Colors.red,width: 2),),
+      focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(100.r),borderSide:  BorderSide(color: Colors.red, width: 2),),
 
 
     );

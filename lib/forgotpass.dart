@@ -57,42 +57,45 @@ class ForpassState extends State<Forpass>{
   @override
   Widget build(BuildContext context) {
     ScreenUtil.init(context);
-    return Scaffold(body: Stack(children: [
+    return Scaffold(resizeToAvoidBottomInset: true, body: Stack(children: [
       // Full bleed vibrant background on every screen size.
       const Positioned.fill(
         child: Image(image: AssetImage('Assets/Images/b2.jpg'), fit: BoxFit.cover),
       ),
       SafeArea(
-        // One single scroll view for the whole screen: the content is
-        // centered when there is room and scrolls only when the
-        // keyboard or a short landscape screen makes it necessary.
+        // The whole screen always fits with no scrolling: the layout
+        // below is driven by the available height.
         child: LayoutBuilder(
           builder: (context, constraints) {
-            return SingleChildScrollView(
+            // Height driven layout, no scrolling anywhere: on short
+            // screens (landscape, split screen, keyboard open) every
+            // size shrinks so the whole screen always fits.
+            final double availH = constraints.maxHeight;
+            final bool compact = availH < 560;
+            final double fieldH = availH < 420 ? 46 : (compact ? 54 : 72);
+            final double cardPad = availH < 420 ? 12 : (compact ? 16 : 24);
+            return Center(
+              // Cap the form width on tablets and wide screens.
               child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Center(
-                  // Cap the form width on tablets and wide screens.
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 460),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-                      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        SizedBox(width: 60.w, height: 36, child: ElevatedButton(onPressed: () async {
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        SizedBox(width: 60, height: 36, child: ElevatedButton(onPressed: () async {
                           Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const Loginpage()));},
                             style: ButtonStyle( shape: WidgetStateProperty.all<RoundedRectangleBorder>( RoundedRectangleBorder(borderRadius: BorderRadius.circular(100.r)) ), backgroundColor: WidgetStateProperty.all<Color>(Colors.blue,),),
-                             child:  FittedBox(child: Text('B', style: TextStyle(fontFamily: 'SF compact', color: Colors.white, fontSize: 20.sp,))),),),
-                        SizedBox(height: 24.h),
+                             child:  FittedBox(child: Text('B', style: TextStyle(fontFamily: 'SF compact', color: Colors.white, fontSize: 20,))),),),
+                        SizedBox(height: compact ? 12 : 24),
                         Container(decoration: BoxDecoration(color: Colors.white38, borderRadius: BorderRadius.circular(20.r)),
-                          child: Padding(padding: EdgeInsets.all(24.w),
+                          child: Padding(padding: EdgeInsets.all(cardPad),
                             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Text('You will receive a Email to Reset your password', style: TextStyle( fontFamily: 'SF compact', fontSize: 20.sp, fontWeight: FontWeight.bold, color: Colors.black, letterSpacing: 1 )),
-                                SizedBox(height: 20.h),
+                                Text('You will receive a Email to Reset your password', style: TextStyle( fontFamily: 'SF compact', fontSize: compact ? 17 : 20, fontWeight: FontWeight.bold, color: Colors.black, letterSpacing: 1 )),
+                                SizedBox(height: compact ? 12 : 20),
                                 Form(key: _formKey,
                                   child: Column(children: <Widget> [
-                                    SizedBox(height: 72,
-                                      child: TextFormField(cursorColor: Colors.blue, cursorHeight: 17.w, cursorWidth: 10.w, decoration: ShapeOfBox().textInputDecoration('Email','Enter your Email'), controller: _emailController,
+                                    SizedBox(height: fieldH,
+                                      child: TextFormField(cursorColor: Colors.blue, cursorHeight: 17, cursorWidth: 10, decoration: ShapeOfBox().textInputDecoration('Email','Enter your Email'), controller: _emailController,
                                         validator: (value) {
                                           if (value == null || value.isEmpty) {
                                             return "Please Enter the Email Address";
@@ -106,8 +109,8 @@ class ForpassState extends State<Forpass>{
                                         }, textInputAction: TextInputAction.done, style: const TextStyle(fontSize: 15, fontFamily: 'SF compact'),),),
                                     Center( child: Text(errorMessage, style: const TextStyle(color: Colors.red),),),
                                   ],),),
-                                SizedBox(height: 20.h),
-                                SizedBox(height: 48, width: double.infinity, child: ElevatedButton(onPressed: () async {
+                                SizedBox(height: compact ? 12 : 20),
+                                SizedBox(height: compact ? 42 : 48, width: double.infinity, child: ElevatedButton(onPressed: () async {
                                   if (_formKey.currentState!.validate()) {
                                     try {
                                       await FirebaseAuth.instance.sendPasswordResetEmail(
@@ -153,7 +156,7 @@ class ForpassState extends State<Forpass>{
                                   }
                                 },
                                   style: ButtonStyle( shape: WidgetStateProperty.all<RoundedRectangleBorder>( RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r))), backgroundColor: WidgetStateProperty.all<Color>(Colors.blue,),),
-                                  child: AutoSizeText('Reset Password', maxLines: 1, style: TextStyle(color: Colors.white, fontFamily: 'SF compact', fontSize: 20.sp), textAlign: TextAlign.center,),
+                                  child: AutoSizeText('Reset Password', maxLines: 1, style: TextStyle(color: Colors.white, fontFamily: 'SF compact', fontSize: compact ? 17 : 20), textAlign: TextAlign.center,),
 
 
                                 ),
@@ -164,10 +167,8 @@ class ForpassState extends State<Forpass>{
                       ],),
                     ),
                   ),
-                ),
-              ),
-            );
-          },
+                );
+              },
         ),
       ),
 

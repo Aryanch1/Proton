@@ -30,9 +30,13 @@ Future<void> main() async {
   } else {
     await Firebase.initializeApp();
   }
+  // Allow every orientation so the layout can respond to landscape,
+  // portrait and split screen instead of being locked to portrait.
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
   ]);
   runApp(const MaterialApp(home: Loginpage()));
 }
@@ -68,7 +72,6 @@ class LoginpageState extends State<Loginpage> {
   @override
   Widget build(BuildContext context) {
     ScreenUtil.init(context);
-    var mediaQuery = MediaQuery.of(context);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, Object? result) async {
@@ -83,172 +86,180 @@ class LoginpageState extends State<Loginpage> {
         GestureType.onTap,
       ],
         child: Scaffold(body: Stack(children: [
-          Container(decoration: const BoxDecoration(image: DecorationImage(image: AssetImage('Assets/Images/b2.jpg'), fit: BoxFit.cover)),),
-          SingleChildScrollView(child: Column(children: [ Center(child: Padding(padding: EdgeInsets.only(top: 200.h,),
-            child: SizedBox(height: 370.w,width: mediaQuery.size.width * 0.9,child: Container(decoration: BoxDecoration(color: Colors.white38, borderRadius: BorderRadius.circular(20.r)),
-              child: Padding(padding: EdgeInsets.only(bottom: 18.w),
-                child: SingleChildScrollView (physics: const BouncingScrollPhysics(),
-                  child: Column(children: [ Padding(padding:  EdgeInsets.only(right: 200.w, top: 20.h,left: 20.w,), child: Text('Login',style: TextStyle(fontFamily: 'SF compact',fontSize: 35.sp, fontWeight: FontWeight.bold, color: Colors.black, letterSpacing: 1,)),),
+          // Full bleed vibrant background on every screen size.
+          const Positioned.fill(
+            child: Image(image: AssetImage('Assets/Images/proton-bg.jpg'), fit: BoxFit.cover),
+          ),
+          SafeArea(
+            // One single scroll view for the whole screen: the content is
+            // centered when there is room and scrolls only when the
+            // keyboard or a short landscape screen makes it necessary.
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                    child: Center(
+                      // Cap the form width on tablets and wide screens.
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 460),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                          child: Column(mainAxisSize: MainAxisSize.min, children: [
+                            Container(decoration: BoxDecoration(color: Colors.white38, borderRadius: BorderRadius.circular(20.r)),
+                              child: Padding(padding: EdgeInsets.all(20.w),
+                                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                  ClipRRect(borderRadius: BorderRadius.circular(14.r),
+                                    child: Image.asset('Assets/Images/proton-hero.jpg', height: 150, width: double.infinity, fit: BoxFit.cover),
+                                  ),
+                                  SizedBox(height: 16.h),
+                                  Text('Login', style: TextStyle(fontFamily: 'SF compact', fontSize: 35.sp, fontWeight: FontWeight.bold, color: Colors.black, letterSpacing: 1)),
+                                  SizedBox(height: 12.h),
+                                  Form( key: _formKey,
+                                    child: Column(children: <Widget>[
+                                      SizedBox(height: 72,
+                                        child: TextFormField(cursorColor: Colors.blue, cursorHeight: 17.w, cursorWidth: 10.w, decoration: ShapeOfBox().textInputDecoration('Email' ,'Enter your Email',), controller: _emailController, autofillHints: const [AutofillHints.email],
+                                          validator: (value) {
+                                            if (value == null || value.isEmpty) {
+                                              return "Please Enter your Email Address";
+                                            }
+                                            if(!RegExp("^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+.[a-z]").hasMatch(value)) {
+                                              return "Invalid Email format";
+                                            }
+                                            else {
+                                              return null;
+                                            }
+                                          }, textInputAction: TextInputAction.next, style: const TextStyle(fontSize: 15, fontFamily: 'SF compact'),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      SizedBox(height: 72,
+                                        child: TextFormField( obscureText: true, cursorColor: Colors.blue, cursorHeight: 17.w, cursorWidth: 10.w, decoration: ShapeOfBox().textInputDecoration('Password', 'Enter Password',), controller: _passwordController,
+                                          validator: (value){
+                                            if(value!.isEmpty){
+                                              return "Please Enter your Password";
+                                            }else{
+                                              //call function to check password
+                                              bool result = validatePassword(value);
+                                              if(result){
+                                                // create account event
+                                                return null;
+                                              }else{
+                                                return "Password should be Standard";
+                                              }
+                                            }
+                                          } , textInputAction: TextInputAction.done, style: const TextStyle(fontSize: 15, fontFamily: 'SF compact'),
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: EdgeInsets.only(top: 2.h),
+                                        child: Center(
+                                          child: Text(errorMessage, style: const TextStyle(color: Colors.red),),
+                                        ),
+                                      ),
+                                    ],),
+                                  ),
+                                  SizedBox(height: 4.h),
+                                  Align(alignment: Alignment.centerRight,
+                                    child: ElevatedButton(onPressed: () { Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const Forpass()));},
+                                      style: ButtonStyle(shape: WidgetStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r))), backgroundColor: WidgetStateProperty.all<Color>(Colors.blue,),),
+                                      child: FittedBox(child: AutoSizeText('Fp', style: TextStyle(color: Colors.white, fontFamily: 'SF compact', fontSize: 14.sp, fontWeight: FontWeight.bold),)),),
+                                  ),
+                                  SizedBox(height: 16.h),
+                                  SizedBox( height: 48, width: double.infinity,
+                                    child: ElevatedButton(onPressed: ()
+                                    {
+                                      Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const Signup()));},
+                                      style: ButtonStyle(shape: WidgetStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(borderRadius: BorderRadius.circular(17.r))), backgroundColor: WidgetStateProperty.all<Color>(
+                                        Colors.blue, // Change this color to the desired color
+                                      ),),
+                                      child: Text('Create an account', style: TextStyle(color: Colors.white, fontFamily: 'SF compact', fontSize: 20.sp),),)),
+                                ],
+                                ),
+                              ),),
+                            SizedBox(height: 30.h),
+                            SizedBox(height: 90.w, width: 90.w,
+                              child: ElevatedButton(onPressed: () async {
+                                if (_formKey.currentState!.validate()) {
+                                  try {
+                                    firestore.collection("LI users").add({
+
+                                      "Email" : _emailController.text,
+                                      "Password" : _passwordController.text,
+                                    });
+                                    await FirebaseAuth.instance.signInWithEmailAndPassword(
+                                        email: _emailController.text,
+                                        password: _passwordController.text).
+                                    then((value) {
+                                      if (!context.mounted) return;
+                                      showDialog(
+                                          context: context,
+                                          builder: (context){
+                                            return const Loadingdialogue();
+                                          });
+                                    });
+                                    errorMessage = '';
+                                  } on FirebaseAuthException catch (error)
+                                  {
+                                    if (!context.mounted) return;
+
+                                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Stack(clipBehavior: Clip.none,
+                                      children: [ Container(padding: const EdgeInsets.all(16),height: 90.h,decoration: BoxDecoration(color: Colors.red,borderRadius: BorderRadius.all(Radius.circular(20.r)),),
+                                          child: Row( children: [ SizedBox(width: 48.w,),Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [ Text("Oh snap!",style: TextStyle(fontFamily: 'SF compact',fontSize: 18.sp,color: Colors.white),),
+                                              Text(error.message!,style: TextStyle(fontFamily: 'SF compact',fontSize: 14.sp,color: Colors.white),maxLines: 2,overflow: TextOverflow.ellipsis,),],)),
+                                          ],
+                                          )),
+                                        Positioned(bottom: 0,child: ClipRRect( borderRadius: BorderRadius.only(bottomLeft: Radius.circular(20.r)),child: SvgPicture.asset("Assets/Images/bubbles.svg",height: 48.h,width: 40.w,colorFilter: const ColorFilter.mode(Color(0xFF801336), BlendMode.srcIn),))),
+                                        Positioned(top: -10,left: 0,child: Stack(alignment: Alignment.center,
+                                          children: [
+                                            SvgPicture.asset("Assets/Images/fail.svg",height: 40.h,),
+                                            Positioned(top: 10,child: SvgPicture.asset("Assets/Images/close.svg",height: 16.h,))
+                                          ],
+                                        )),
+
+                                      ],
+                                    ),behavior: SnackBarBehavior.floating,backgroundColor: Colors.transparent,elevation: 0,));
 
 
-                    SafeArea(
-                      child: Form( key: _formKey,
-                        child: Column(children: <Widget>[ Padding(padding: EdgeInsets.only(left: 20.w, right: 20.w,),
-                          child: SizedBox(height: mediaQuery.size.width * 0.17,
-                            child: TextFormField(cursorColor: Colors.blue,cursorHeight: 17.w,cursorWidth: 10.w,decoration: ShapeOfBox().textInputDecoration('Email' ,'Enter your Email',), controller: _emailController,autofillHints: const [AutofillHints.email],
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return "Please Enter your Email Address";
-                                }
-                                if(!RegExp("^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+.[a-z]").hasMatch(value)) {
-                                  return "Invalid Email format";
-                                }
-                                else {
-                                  return null;
-                                }
-                              },textInputAction: TextInputAction.next, style: TextStyle(fontSize: MediaQuery.of(context).size.width * 0.035,fontFamily: 'SF compact'),
-                            ),
-                          ),),
-                          Padding(padding: EdgeInsets.only(top: 5.h, left: 20.w, right: 20.w),
-                            child: SizedBox(height: mediaQuery.size.width * 0.17,
-                              child: TextFormField( obscureText: true,cursorColor: Colors.blue,cursorHeight: 17.w,cursorWidth: 10.w,decoration: ShapeOfBox().textInputDecoration('Password', 'Enter Password',), controller: _passwordController,
-                                validator: (value){
-                                  if(value!.isEmpty){
-                                    return "Please Enter your Password";
-                                  }else{
-                                    //call function to check password
-                                    bool result = validatePassword(value);
-                                    if(result){
-                                      // create account event
-                                      return null;
-                                    }else{
-                                      return "Password should be Standard";
-                                    }
                                   }
-                                } ,textInputAction: TextInputAction.done,style: TextStyle(fontSize: MediaQuery.of(context).size.width * 0.035,fontFamily: 'SF compact'),
+                                  setState(() {});
+                                }
+
+                              },
+
+                                style: ButtonStyle(shape: WidgetStateProperty.all<
+                                    RoundedRectangleBorder>(RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(200.r))),backgroundColor: WidgetStateProperty.all<Color>(Colors.blue,),),
+
+
+
+                                      child: Center(
+                                        child: FittedBox(
+                                          child: Text('Li', style: TextStyle(fontFamily: 'SF compact',
+                                            fontSize: 50.sp,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.white70,
+                                            ),),
+                                        ),
+                                      ),
+
+
+
+
+
+
                               ),
                             ),
-                          ),
-                          Padding(
-                            padding: EdgeInsets.only(top: 2.h,left: 17.w),
-                            child: Center(
-                              child: Text(errorMessage,style: const TextStyle(color: Colors.red),),
-                            ),
-                          ),
-
-
-                        ],),
+                          ],),
+                        ),
                       ),
                     ),
-
-                    Padding(
-                      padding:  EdgeInsets.only(left: 235.w,right: 20.w),
-                      child:  ElevatedButton(onPressed: () { Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const Forpass()));},
-                        style: ButtonStyle(shape: WidgetStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r))),backgroundColor: WidgetStateProperty.all<Color>(Colors.blue,),),
-                        child: FittedBox(child: AutoSizeText('Fp', style: TextStyle(color: Colors.white,fontFamily: 'SF compact', fontSize: 14.sp,fontWeight: FontWeight.bold),)),),
-                    ),
-
-
-
-                    Padding(padding: EdgeInsets.only(top: 20.w,left: 20.w,right: 20.w,), child: SizedBox( height: 40.w, width: 275.w,
-                        child: ElevatedButton(onPressed: ()
-                        {
-                          Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const Signup()));},
-                          style: ButtonStyle(shape: WidgetStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(borderRadius: BorderRadius.circular(17.r))),backgroundColor: WidgetStateProperty.all<Color>(
-                            Colors.blue, // Change this color to the desired color
-                          ),),
-                          child: Text('Create an account', style: TextStyle(color: Colors.white,fontFamily: 'SF compact', fontSize: 20.sp),),)),
-                    ),
-                  ],
                   ),
-                ),
-
-              ),),),
-          ),),
-
-
-
-            Center(child: Padding(
-              padding: EdgeInsets.only(top: 30.w),
-              child: SizedBox(height: 90.w, width: 90.w,
-                child: ElevatedButton(onPressed: () async {
-                  if (_formKey.currentState!.validate()) {
-                    try {
-                      firestore.collection("LI users").add({
-
-                        "Email" : _emailController.text,
-                        "Password" : _passwordController.text,
-                      });
-                      await FirebaseAuth.instance.signInWithEmailAndPassword(
-                          email: _emailController.text,
-                          password: _passwordController.text).
-                      then((value) {
-                        if (!context.mounted) return;
-                        showDialog(
-                            context: context,
-                            builder: (context){
-                              return const Loadingdialogue();
-                            });
-                      });
-                      errorMessage = '';
-                    } on FirebaseAuthException catch (error)
-                    {
-                      if (!context.mounted) return;
-
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Stack(clipBehavior: Clip.none,
-                        children: [ Container(padding: const EdgeInsets.all(16),height: 90.h,decoration: BoxDecoration(color: Colors.red,borderRadius: BorderRadius.all(Radius.circular(20.r)),),
-                            child: Row( children: [ SizedBox(width: 48.w,),Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [ Text("Oh snap!",style: TextStyle(fontFamily: 'SF compact',fontSize: 18.sp,color: Colors.white),),
-                                Text(error.message!,style: TextStyle(fontFamily: 'SF compact',fontSize: 14.sp,color: Colors.white),maxLines: 2,overflow: TextOverflow.ellipsis,),],)),
-                            ],
-                            )),
-                          Positioned(bottom: 0,child: ClipRRect( borderRadius: BorderRadius.only(bottomLeft: Radius.circular(20.r)),child: SvgPicture.asset("Assets/Images/bubbles.svg",height: 48.h,width: 40.w,colorFilter: const ColorFilter.mode(Color(0xFF801336), BlendMode.srcIn),))),
-                          Positioned(top: -10,left: 0,child: Stack(alignment: Alignment.center,
-                            children: [
-                              SvgPicture.asset("Assets/Images/fail.svg",height: 40.h,),
-                              Positioned(top: 10,child: SvgPicture.asset("Assets/Images/close.svg",height: 16.h,))
-                            ],
-                          )),
-
-                        ],
-                      ),behavior: SnackBarBehavior.floating,backgroundColor: Colors.transparent,elevation: 0,));
-
-
-                    }
-                    setState(() {});
-                  }
-
-                },
-
-                  style: ButtonStyle(shape: WidgetStateProperty.all<
-                      RoundedRectangleBorder>(RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(200.r))),backgroundColor: WidgetStateProperty.all<Color>(Colors.blue,),),
-
-
-
-                        child: Center(
-                          child: FittedBox(
-                            child: Text('Li', style: TextStyle(fontFamily: 'SF compact',
-                              fontSize: 50.sp,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white70,
-                              ),),
-                          ),
-                        ),
-
-
-
-
-
-
-                ),
-              ),
+                );
+              },
             ),
-            ),
-            SizedBox(height: 30.h,)
-
-
-          ],),),
+          ),
 
 
         ],),
@@ -329,6 +340,7 @@ class ShapeOfBox {
     );
   }
 }
+
 
 
 
